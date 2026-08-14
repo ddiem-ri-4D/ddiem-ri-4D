@@ -12,13 +12,13 @@
 ---
 
 <!-- STATS -->
-<p align="center">
+<!-- <p align="center">
   <img height="180em" src="https://github-readme-stats-sigma-five.vercel.app/api?username=ddiem-ri-4D&show_icons=true&theme=tokyonight&include_all_commits=true&count_private=true"/>
   
   <img height="180em" src="https://github-readme-stats-sigma-five.vercel.app/api/top-langs/?username=ddiem-ri-4D&layout=compact&langs_count=8&theme=tokyonight"/>
 </p>
 
----
+--- -->
 
 <!-- STREAK -->
 <!-- <p align="center">
