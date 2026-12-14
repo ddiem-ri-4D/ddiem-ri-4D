@@ -1,0 +1,36 @@
+name: Update Google Scholar citations
+
+on:
+  schedule:
+    - cron: "17 1 * * 1"   # every Monday 01:17 UTC
+  workflow_dispatch:        # run by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scholarly (fallback source)
+        run: pip install scholarly
+
+      - name: Fetch citations
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python scripts/update_citations.py
+
+      - name: Publish badge data to the "citations" branch
+        uses: crazy-max/ghaction-github-pages@v3.1.0
+        with:
+          target_branch: citations
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
