@@ -1,6 +1,6 @@
 <!-- HEADER -->
 <h1 align="center">Hi there 👋 I'm Diem</h1>
-<h3 align="center">Senior Machine Learning Engineer · AI for Bioinformatics</h3>
+<h3 align="center">Machine Learning Engineer · AI for Bioinformatics</h3>
 
 <!-- LINK BADGES -->
 <p align="center">
