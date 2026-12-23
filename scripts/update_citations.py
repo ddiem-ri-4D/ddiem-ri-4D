@@ -32,7 +32,7 @@ def norm(s):
 
 
 def from_serpapi(key):
-    total, papers, start = None, [], 0
+    total, papers, start, idx = None, [], 0, {}
     while True:
         q = urllib.parse.urlencode({
             "engine": "google_scholar_author", "author_id": SCHOLAR_ID,
@@ -43,14 +43,18 @@ def from_serpapi(key):
         if "error" in d:
             raise RuntimeError(d["error"])
         if total is None:
-            total = d["cited_by"]["table"][0]["citations"]["all"]
+            table = d["cited_by"]["table"]
+            total = table[0]["citations"]["all"]
+            for row in table[1:]:
+                for k, v in row.items():
+                    idx[k] = v.get("all")
         arts = d.get("articles", [])
         for a in arts:
             papers.append((a.get("title", ""), (a.get("cited_by") or {}).get("value") or 0))
         if len(arts) < 100:
             break
         start += 100
-    return total, papers
+    return total, papers, idx
 
 
 def from_scholarly():
@@ -58,7 +62,8 @@ def from_scholarly():
     a = scholarly.search_author_id(SCHOLAR_ID)
     a = scholarly.fill(a, sections=["basics", "indices", "publications"])
     papers = [(p["bib"].get("title", ""), p.get("num_citations", 0)) for p in a["publications"]]
-    return a["citedby"], papers
+    idx = {"h_index": a.get("hindex"), "i10_index": a.get("i10index")}
+    return a["citedby"], papers, idx
 
 
 def badge(label, message):
@@ -69,11 +74,11 @@ def badge(label, message):
 def main():
     key = os.environ.get("SERPAPI_KEY", "").strip()
     try:
-        total, papers = from_serpapi(key) if key else from_scholarly()
+        total, papers, idx = from_serpapi(key) if key else from_scholarly()
     except Exception as e:
         if key:
             print(f"SerpAPI failed ({e}); trying scholarly", file=sys.stderr)
-            total, papers = from_scholarly()
+            total, papers, idx = from_scholarly()
         else:
             raise
 
@@ -83,6 +88,10 @@ def main():
     os.makedirs("dist", exist_ok=True)
     json.dump(badge("Citations", str(total)), open("dist/total.json", "w"))
     print("total:", total)
+    for k, label in [("h_index", "h-index"), ("i10_index", "i10-index")]:
+        if idx.get(k) is not None:
+            json.dump(badge(label, str(idx[k])), open(f"dist/{k.replace('_', '-')}.json", "w"))
+            print(label, idx[k])
 
     for name, words in PAPERS.items():
         cites = None
