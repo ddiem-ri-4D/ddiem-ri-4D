@@ -20,3 +20,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
+          UTC_OFFSET: 7
+
+      - name: Clean up card text
+        run: |
+          git pull --rebase
+          find profile-summary-card-output -name "*.svg" -exec \
+            sed -i -E -e 's/(ddiem-ri-4D) \([^<]*\)/\1/g' \
+                      -e 's/CS, University of Science, VNU-HCM/VNUHCM-US/g' {} +
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile-summary-card-output
+          git diff --cached --quiet || git commit -m "Clean up card text"
+          git push
